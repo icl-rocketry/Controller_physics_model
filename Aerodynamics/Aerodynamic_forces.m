@@ -7,12 +7,12 @@ function [F_aero_body, tau_aero_body] = Aerodynamic_forces(state, u_fins, x_cg, 
     x_gridfin = config.x_gridfin;
     S_ref_GF = config.S_ref_GF;
     R_rocket = config.R_rocket;
-    chord_gridfins = config.chord_gridfins;
+    span_gridfins = config.span_gridfins;
     Tables = config.Tables;
 
     % Calculate body to inertial axes rotation vector
-    R_BI = quat2rotm(state(7:10));
-    v_body = transpose(R_BI) * state(4:6);
+    R_BI = quat_to_R_BI(state(7:10));
+    v_body = ttranspose(R_BI) * (state(4:6) - config.wind_I);
 
     % calculate alpha and beta (z and y)
     alpha = atan2(v_body(3), -v_body(1));
@@ -20,14 +20,14 @@ function [F_aero_body, tau_aero_body] = Aerodynamic_forces(state, u_fins, x_cg, 
 
     % obtain mach number and dynamic pressure
     flow_v = norm(v_body);
-    Mach_n = get_mach(state(3), flow_v);
-    [rho, ~, ~] = standard_atm_function(state(3));
+    [rho, ~, ~, a_snd] = standard_atm_function(state(3), config.h_pad);
+    Mach_n = flow_v / a_snd;
     q = 0.5 * rho * (flow_v ^ 2);
 
     % calculate aerodynamic coefficients
     [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, ...
         v_body, flow_v, Mach_n, rho, L_ref, x_cg, S_ref, alpha, beta, ...
-        u_fins, x_gridfin, S_ref_GF, R_rocket, chord_gridfins, Tables);
+        u_fins, x_gridfin, S_ref_GF, R_rocket, span_gridfins, Tables);
 
     % calculate aero forces
     Fx = C_X * q * S_ref;
@@ -40,6 +40,6 @@ function [F_aero_body, tau_aero_body] = Aerodynamic_forces(state, u_fins, x_cg, 
     tau_z = C_n * q * S_ref * L_ref;
     
     % forculate force and torque vectors
-    F_aero_body = [Fx, Fy, Fz];
-    tau_aero_body = [tau_x, tau_y, tau_z];
+    F_aero_body = [Fx; Fy; Fz];
+    tau_aero_body = [tau_x; tau_y; tau_z];
 end

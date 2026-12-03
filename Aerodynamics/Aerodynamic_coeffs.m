@@ -15,33 +15,35 @@ function [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, V_B, flow_v,
     alpha_total = alpha_total_rad * (180 / pi);
     
     % numerical stability to avoid division by zero
-    if alpha_total < 1e-6
+    if V_transverse < 1e-9
         deg_ratio_alpha = 0;
         deg_ratio_beta = 0;
     else
-        deg_ratio_alpha = alpha_deg / alpha_total;
-        deg_ratio_beta = beta_deg / alpha_total;
+        deg_ratio_alpha = V_B(3) / V_transverse; % z share of the cross-flow direction
+        deg_ratio_beta = V_B(2) / V_transverse; % y share
     end
     
     % extract static force and moment coefficients
-    Ca_total = fnval(aerosplinefits.CA_static, [Mach_n; alpha_total]);
-    Cn_total = fnval(aerosplinefits.CN_static, [Mach_n; alpha_total]);
-    Cmy_ref = fnval(aerosplinefits.CM_pitch_static, [Mach_n; alpha_total]);
+    M_q = min(max(Mach_n, aerosplinefits.mach(1)), aerosplinefits.mach(end));
+    a_q = min(max(alpha_total, aerosplinefits.alpha_deg(1)), aerosplinefits.alpha_deg(end));
+    Ca_total = interp2(aerosplinefits.alpha_deg, aerosplinefits.mach, aerosplinefits.CA_static, a_q, M_q, 'linear');
+    Cn_total = interp2(aerosplinefits.alpha_deg, aerosplinefits.mach, aerosplinefits.CN_static, a_q, M_q, 'linear');
+    Cmy_ref = interp2(aerosplinefits.alpha_deg, aerosplinefits.mach, aerosplinefits.CM_pitch_static, a_q, M_q, 'linear');
     
     % calculate centre of pressure with moment and force ratio
     if abs(Cn_total) < 1e-4
         % if normal force is too small to calculate use approximation since Cp stays constant at small AoA
-        Cn_safe = fnval(aerosplinefits.CN_static, [Mach_n; 0.05]);
-        Cmy_safe = fnval(aerosplinefits.CM_pitch_static, [Mach_n; 0.05]);
+        Cn_safe = interp2(aerosplinefits.alpha_deg, aerosplinefits.mach, aerosplinefits.CN_static, 1.0, M_q, 'linear');
+        Cmy_safe = interp2(aerosplinefits.alpha_deg, aerosplinefits.mach, aerosplinefits.CM_pitch_static, 1.0, M_q, 'linear');
         x_cp = (Cmy_safe / Cn_safe) * L_ref;
     else
         x_cp = (Cmy_ref / Cn_total) * L_ref;
     end
     
     % extract dynamic effect coefficients for forces and moments
-    Caq = fnval(aerosplinefits.CA_dynamic, [Mach_n; alpha_total]);
-    Cnq = fnval(aerosplinefits.CN_dynamic, [Mach_n; alpha_total]);
-    Cmq = fnval(aerosplinefits.CM_pitch_dynamic, [Mach_n; alpha_total]);
+    Caq = 0;
+    Cnq = 0;
+    Cmq = Tables.Cmq_body;
     
     % appromimate a stationary rocket aero effects as at a slightly faster speed for numerical stability
     if flow_v < 1e-4
@@ -64,12 +66,12 @@ function [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, V_B, flow_v,
     C_A = Ca_static + Ca_dynamic;
 
     % CN (Cz): Normal Force
-    Cz_static = - Cn_total * deg_ratio_alpha;
+    Cz_static = - Tables.CN_sign * Cn_total * deg_ratio_alpha;
     Cz_dynamic = - Cnq * q_bar;
     C_N = Cz_static + Cz_dynamic;
 
     % CY (Cy): Yaw Force
-    Cy_static = - Cn_total * deg_ratio_beta;
+    Cy_static = - Tables.CN_sign * Cn_total * deg_ratio_beta;
     Cy_dynamic = Cnq * r_bar;
     C_Y = Cy_static + Cy_dynamic;
 
@@ -79,12 +81,12 @@ function [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, V_B, flow_v,
     
     % Cm: Pitch Torque
     Cm_damping = Cmq * q_bar;
-    Cm_static = Cn_total * lever_arm_ratio * deg_ratio_alpha;
+    Cm_static = Tables.CN_sign * Cn_total * lever_arm_ratio * deg_ratio_alpha;
     C_m = Cm_static + Cm_damping;
 
     % Cn: Yaw Torque
     Cn_damping = Cmq * r_bar;
-    Cn_static = - Cn_total * lever_arm_ratio * deg_ratio_beta;
+    Cn_static = - Tables.CN_sign * Cn_total * lever_arm_ratio * deg_ratio_beta;
     C_n = Cn_static + Cn_damping;
     
     % obtain gridfin aero contributions factoring in actuation angle

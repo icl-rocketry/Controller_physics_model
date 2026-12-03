@@ -12,9 +12,9 @@ function [tau_trans] = get_transition_torque(state, system_config)
 
     % Calculate torque
     if delta_theta > alpha / 2
-        tau_trans = k * (delta_theta - (alpha / 2)) + Cg * delta_theta_dot;
+        tau_trans = max(k * (delta_theta - (alpha / 2)) + Cg * delta_theta_dot, 0); % contact can only push
     elseif delta_theta < -alpha / 2
-        tau_trans = k * (delta_theta + (alpha / 2)) + Cg * delta_theta_dot;
+        tau_trans = min(k * (delta_theta + (alpha / 2)) + Cg * delta_theta_dot, 0);
     else
         tau_trans = 0.0;
     end

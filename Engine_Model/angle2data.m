@@ -1,15 +1,13 @@
 function [thrust, P_c, mdot_fuel, mdot_ox, Engine_is_lit] = angle2data(alpha, config)
 % Maximum operational thrust as recommended by prop team
     % Check valve angle is in valid range otherwise cut engine
-    if (alpha < config.min_alpha_fuel) || (alpha > config.max_alpha_fuel)
-        Engine_is_lit = false;
-    end
+    Engine_is_lit = (alpha >= config.min_alpha_fuel) && (alpha <= config.max_alpha_fuel);
     
     % Calculate returns for engine after checking if engine has cut
     if Engine_is_lit
-        P_c = ppval(config.P_c, alpha);
-        thrust = ppval(config.thrust, alpha);
-        mdot = ppval(config.mdot, alpha);
+        P_c = ppval(config.P_c_data, alpha);
+        thrust = ppval(config.thrust_data, alpha);
+        mdot = ppval(config.mdot_data, alpha);
         mdot_fuel = mdot / (1 + config.OF);
         mdot_ox = mdot * config.OF / (config.OF + 1);
     else

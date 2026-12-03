@@ -71,7 +71,7 @@ function run_simulation(fig_h)
     d3 = data.h_d3.Value;
 
     % Define Constants required by your code block
-    chord_gridfins = 0.03; % m
+    span_gridfins = 0.10; % m, radial span of a fin
     R_gridfin = 0.1; % m
     Sref = pi * (R_gridfin ^ 2); % m^2
     Sref_gridfin = 0.1;
@@ -81,14 +81,14 @@ function run_simulation(fig_h)
     Lref_rocket = 5;
     
     % simulate
-    V_B = [vx; 0; 0];
+    V_B = [-vx; 0; 0];
     w_B = [p; 0; 0];
     
     [rho, ~, ~] = standard_atm_function(3000);
     q = 0.5 * rho * norm(V_B) ^ 2;
 
     [CF, CM] = grid_fin_aero_coeffs(V_B, ...
-        w_B, q, x_cg, chord_gridfins, Sref_gridfin, ...
+        w_B, q, x_cg, span_gridfins, Sref_gridfin, ...
         Sref_rocket, Lref_rocket, R_gridfin, x_gridfin, ...
         [d1;d2;d3], rho, aerosplinefits);
 

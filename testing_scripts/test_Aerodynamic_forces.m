@@ -7,23 +7,20 @@ position = [0, 0, 3000];
 v_inertial = [0, 0, -30];
 q = [0, -0.707, 0, 0.707];
 w_body = [0, 0, 0];
-u_fins = [8, 8, 8]; % data is dodgy past 8 degrees
+u_fins = deg2rad([8, 8, 8]); % fin deflections in radians (data are dodgy past 8 degrees)
 mass = 85;
 
 state = [position, v_inertial, q, w_body, mass]';
 
 % rocket parameters
-% Note for ben: origin defined from the nose
-x_cg = -2.7; %from nose
-params.L_ref = 5;
-params.R_rocket = 0.1;
-params.S_ref = pi * (params.R_rocket) ^ 2;
-params.x_gridfin = -1.2;
-params.S_ref_GF = 0.012;
-params.chord_gridfins = 0.03;
+% rocket parameters: use the same builder as the simulation, so the test checks the real values
+params = make_config();
+x_cg = -2.7; % from nose
+draw.L_ref = 5;                  % body length, only for the drawing
+draw.R_rocket = params.R_rocket;
 
 %find alpha and beta, done in dynamics_fn
-R_BI = quat2rotm(q);
+R_BI = quat_to_R_BI(q);
 v_body = transpose(R_BI) * v_inertial';
 
 %load tables
@@ -36,7 +33,7 @@ params.Tables = Tables;
 fprintf('\nF   = [%+.2f  %+.2f  %+.2f] N\n',   F(1),   F(2),   F(3));
 fprintf('tau = [%+.4f  %+.4f  %+.4f] N·m\n\n', tau(1), tau(2), tau(3));
 
-visualise(F, tau, params, x_cg, params.x_gridfin);
+visualise(F', tau', draw, x_cg, params.x_gridfin);
 
 
 function visualise(F, tau, params, x_cg, x_gridfin)

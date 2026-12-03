@@ -1,4 +1,4 @@
-function [r_cg, J] = Get_inertia_and_mass(m_current, m_fuel, m_ox, config)
+function [r_cg, J, m_total] = Get_inertia_and_mass(m_fuel, m_ox, config)
 % Obtains the new mass the new centre of gravity and the new inertia tensor.
     % Constants
     r_dry = config.r_dry;
@@ -15,12 +15,13 @@ function [r_cg, J] = Get_inertia_and_mass(m_current, m_fuel, m_ox, config)
 
     % get COM of rocket components
     L_f = L0_f * (m_fuel / m_fuel0);
-    r_f = [Base_f + L_f; 0; 0];
+    r_f = [Base_f + L_f / 2; 0; 0];
     L_ox = L0_ox * (m_ox / m_ox0);
-    r_ox = [Base_ox + L_ox; 0; 0];
+    r_ox = [Base_ox + L_ox / 2; 0; 0];
     
-    % get total cg position
-    r_cg = (m_dry * r_dry + m_fuel * r_f + m_ox * r_ox) / (m_current);
+    % get total mass and cg position
+    m_total = m_dry + m_fuel + m_ox;
+    r_cg = (m_dry * r_dry + m_fuel * r_f + m_ox * r_ox) / m_total;
 
     % get inertial components of rocket
     Ixx_f = 0.5 * m_fuel * (R_f ^ 2);
@@ -44,17 +45,9 @@ function [r_cg, J] = Get_inertia_and_mass(m_current, m_fuel, m_ox, config)
     d_f = r_f - r_cg;
     d_ox = r_ox - r_cg;
 
-    T_dry = [d_dry(2)^2 + d_dry(3)^2, -d_dry(1)*d_dry(2), -d_dry(1)*d_dry(3);
-        -d_dry(1)*d_dry(3), d_dry(1)^2 + d_dry(3)^2, -d_dry(1)*d_dry(2);
-        -d_dry(1)*d_dry(3), -d_dry(1)*d_dry(2), d_dry(1)^2 + d_dry(2)^2];
-
-    T_f = [d_f(2)^2 + d_f(3)^2, -d_f(1)*d_f(2), -d_f(1)*d_f(3);
-        -d_f(1)*d_f(3), d_f(1)^2 + d_f(3)^2, -d_f(1)*d_f(2);
-        -d_f(1)*d_f(3), -d_f(1)*d_f(2), d_f(1)^2 + d_f(2)^2];
-
-    T_ox = [d_ox(2)^2 + d_ox(3)^2, -d_ox(1)*d_ox(2), -d_ox(1)*d_ox(3);
-        -d_ox(1)*d_ox(3), d_ox(1)^2 + d_ox(3)^2, -d_ox(1)*d_ox(2);
-        -d_ox(1)*d_ox(3), -d_ox(1)*d_ox(2), d_ox(1)^2 + d_ox(2)^2];
+    T_dry = m_dry * ((d_dry' * d_dry) * eye(3) - d_dry * d_dry');
+    T_f = m_fuel * ((d_f' * d_f) * eye(3) - d_f * d_f');
+    T_ox = m_ox * ((d_ox' * d_ox) * eye(3) - d_ox * d_ox');
 
     % get inertial matrices wrt cg for each component
     J_dry_cg = J_dry + T_dry;

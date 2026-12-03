@@ -13,5 +13,5 @@ function q_dot = Quaternion_derivative(q, w)
             -wx, -wy, -wz, 0];
 
     % find quaternoin derivative
-    q_dot = 0.5 * (Omega @ q);
+    q_dot = 0.5 * (Omega * q);
 end

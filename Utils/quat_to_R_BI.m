@@ -1,5 +1,7 @@
-function R_BI = quat2rotm(q)
-% Calculates the body to inertial axes rotation matrix 
+function R_BI = quat_to_R_BI(q)
+% Calculates the body to inertial axes rotation matrix
+    % Normalise components
+    q = q / norm(q);
     
     % extract quaternion components
     qx = q(1); 

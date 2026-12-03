@@ -7,7 +7,6 @@ P_tolerance = 10;
 gamma = 1.2;
 Gamma = sqrt(gamma * (2 / (gamma + 1)) ^ ((gamma + 1) / (gamma - 1)));
 R = 287;
-Me = 2.75;
 L_star = 0.75;
 c_star_eff = 0.959;
 c_star_ideal = 987;
@@ -54,9 +53,12 @@ mdot_fuel(step) = mdot_in(step) / (1 + OF);
 mdot_ox(step) = mdot_in(step) / (1 + (1 / OF));
 
 % Create expected thrust relation
+AR = @(M) (1 ./ M) .* ((2 / (gamma + 1)) * (1 + ((gamma - 1) / 2) * M .^ 2)) ...
+    .^ ((gamma + 1) / (2 * (gamma - 1)));
+Me = fzero(@(M) AR(M) - Ae / At, [1.01 5]);
 Kp = (1 + ((gamma - 1) / 2) * Me ^ 2) ^ (gamma / (gamma - 1));
-crit_ratio = ((gamma + 1) / 2) ^ (gamma / (gamma - 1));
-Pc_choke = 0.4 * Pa * crit_ratio;
+M_sub = fzero(@(M) AR(M) - Ae / At, [0.01 0.99]); % subsonic solution of the area-Mach relation
+Pc_choke = Pa * (1 + ((gamma - 1) / 2) * M_sub ^ 2) ^ (gamma / (gamma - 1));
 
 Pc_threshold = 0.4 * Pa * Kp;
 F(1) = 0;
