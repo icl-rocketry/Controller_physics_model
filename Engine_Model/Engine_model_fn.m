@@ -1,8 +1,8 @@
-function [F_thrust, Pc, m_dot_ox, m_dot_fuel, valve_states_dot, engine_is_lit] = Engine_model_fn(throttle, valve_states, config)
+function [F_thrust, Pc, m_dot_ox, m_dot_fuel, valve_states_dot, engine_is_lit] = Engine_model_fn(throttle, valve_states, P_amb, config)
 % Simulates engine thrust response to valve angle
     % Compute required valve angles for thrust
     [valve_angle_cmd, ~] = throttle2angle( ...
-        throttle, config);
+        throttle, P_amb, config);
     
     % Compute valve opening response to actuation command
     [valve_states_dot] = valve_opening_model( ...

@@ -21,7 +21,7 @@ function [thrust, Pc, m_dot_ox, m_dot_fuel, valve_state, engine_is_lit] = religh
     valve_state = [alpha; alpha_dot];
     
     % Check if relight has been achieved
-    if Pc >= (config.Pc_target - config.Pc_tolerance)
+    if Pc >= config.Pc_target
         engine_is_lit = true;
     else
         engine_is_lit = false;

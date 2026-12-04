@@ -1,6 +1,5 @@
 function [F_aero_body, tau_aero_body] = Aerodynamic_forces(state, u_fins, x_cg, config)
 % calculates aerodynamic forces and torques acting on the rocket in body axes
-    
     % extract important values
     S_ref = config.S_ref; 
     L_ref = config.L_ref;
@@ -12,7 +11,7 @@ function [F_aero_body, tau_aero_body] = Aerodynamic_forces(state, u_fins, x_cg, 
 
     % Calculate body to inertial axes rotation vector
     R_BI = quat_to_R_BI(state(7:10));
-    v_body = ttranspose(R_BI) * (state(4:6) - config.wind_I);
+    v_body = transpose(R_BI) * (state(4:6) - config.wind_I);
 
     % calculate alpha and beta (z and y)
     alpha = atan2(v_body(3), -v_body(1));

@@ -6,38 +6,26 @@ function config = LoadEngineTables(config)
     
     % Add spline fit data and add it to struct
     config.alpha_fuel_data = spline( ...
-        sweep_engine.thrust, sweep_engine.alpha_fuel);
+        sweep.thrust, sweep.alpha_fuel);
     config.alpha_ox_mapping = spline( ...
-        sweep_engine.alpha_fuel, sweep_engine.alpha_ox);
+        sweep.alpha_fuel, sweep.alpha_ox);
     config.P_c_data = spline( ...
-        sweep_engine.alpha_fuel, sweep_engine.P_c);
+        sweep.alpha_fuel, sweep.P_c);
     config.mdot_data = spline( ...
-        sweep_engine.alpha_fuel, sweep_engine.mdot);
+        sweep.alpha_fuel, sweep.mdot);
     config.thrust_data = spline( ...
-        sweep_engine.alpha_fuel, sweep_engine.thrust);
+        sweep.alpha_fuel, sweep.thrust);
     
     % Get throttle to thrust relationship
-    max_thrust = max(sweep_engine.thrust);
+    max_thrust = max(sweep.thrust);
     config.throttle_scale = max_thrust;
-
-    % Read relight table
-    sweep_relight = readtable("relight_data.csv");
-
-    % Add spline fit data and add it to struct
-    time_series = sweep_relight.t;
-    config.relight_alpha_data = spline( ...
-        time_series, sweep_relight.xv);
-    config.relight_alpha_dot_data = spline( ...
-        time_series, sweep_relight.xv_dot);
-    config.relight_P_c_data = spline( ...
-        time_series, sweep_relight.Pc);
-    config.relight_mdot_ox_data = spline( ...
-        time_series, sweep_relight.mdot_ox);
-    config.relight_mdot_fuel_data = spline( ...
-        time_series, sweep_relight.mdot_fuel);
-    config.relight_thrust_data = spline( ...
-        time_series, sweep_relight.T);
 
     config.min_alpha_fuel = min(sweep.alpha_fuel); % the engine is lit only inside the mapped range
     config.max_alpha_fuel = max(sweep.alpha_fuel);
+
+    % valve angle as a function of chamber pressure, for the altitude-aware throttle map
+    assert(all(diff(sweep.P_c) > 0), "P_c must increase with valve angle to invert the map");
+    config.alpha_from_Pc = spline(sweep.P_c, sweep.alpha_fuel);
+    config.min_Pc = min(sweep.P_c);   % Pa
+    config.max_Pc = max(sweep.P_c);
 end

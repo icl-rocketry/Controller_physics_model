@@ -5,6 +5,7 @@ function [alpha_fuel, alpha_ox] = throttle2angle(u, config)
     thrust_cmd = throttle2thrust(u, config);
     
     % Evaluate splines to obtain valve opening angles
-    alpha_fuel = ppval(config.alpha_fuel_data, thrust_cmd);
+    Pc_cmd = thrust2Pc(thrust_cmd, P_amb, config);
+    alpha_fuel = ppval(config.alpha_from_Pc, Pc_cmd);
     alpha_ox = ppval(config.alpha_ox_mapping, alpha_fuel);
 end

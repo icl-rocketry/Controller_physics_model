@@ -4,13 +4,12 @@ function [F_thrust_body, tau_thrust_body, Pc, m_dot_ox, m_dot_fuel, valve_states
     % Obtain engine thrust output and define gimbled angle
     if Engine_phase == 3 && has_propellant
         % Check if flameout has occurred
-        [F_thrust, Pc, m_dot_ox, m_dot_fuel, valve_states_dot, engine_is_lit] = Engine_model_fn(throttle, ...
-            valve_states, config);
+        [~, Pc, m_dot_ox, m_dot_fuel, valve_states_dot, engine_is_lit] = Engine_model_fn(throttle, ...
+            valve_states, P_amb, config);
     elseif Engine_phase == 2 && has_propellant
-        [F_thrust, Pc, m_dot_ox, m_dot_fuel, ~, engine_is_lit] = relight_thrust_model(t_relight, config);
+        [~, Pc, m_dot_ox, m_dot_fuel, ~, engine_is_lit] = relight_thrust_model(t_relight, config);
         valve_states_dot = valve_opening_model(config.alpha_relight, valve_states, config);
     else
-        F_thrust = 0;
         Pc = 0; % wont make a difference but change to atmospheric
         m_dot_ox = 0;
         m_dot_fuel = 0;

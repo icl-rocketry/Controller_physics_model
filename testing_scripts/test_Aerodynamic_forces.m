@@ -1,7 +1,7 @@
 clear
 clc
 
-%% Simulation Setup
+% Simulation Setup
 
 position = [0, 0, 3000];
 v_inertial = [0, 0, -30];
@@ -12,21 +12,15 @@ mass = 85;
 
 state = [position, v_inertial, q, w_body, mass]';
 
-% rocket parameters
 % rocket parameters: use the same builder as the simulation, so the test checks the real values
 params = make_config();
 x_cg = -2.7; % from nose
-draw.L_ref = 5;                  % body length, only for the drawing
+draw.L_ref = 5; % body length, only for the drawing
 draw.R_rocket = params.R_rocket;
 
-%find alpha and beta, done in dynamics_fn
+% find alpha and beta, done in dynamics_fn
 R_BI = quat_to_R_BI(q);
 v_body = transpose(R_BI) * v_inertial';
-
-%load tables
-aerosplinefits = LoadAeroTables();
-Tables = struct("aerosplinefits", aerosplinefits);
-params.Tables = Tables;
 
 [F, tau] = Aerodynamic_forces(state, u_fins, x_cg, params);
 

@@ -1,7 +1,7 @@
 function [x_dot, x_add_dot, engine_is_lit, Pc] = dynamics_fn(t, x, x_add, u, engine_mode, config)
 % calculates force and torque on the body to get the state derivative of the system
     % Obtain Cg and inertia tensor
-    [r_cg, J] = Get_inertia_and_mass(x(17), x_add(18), config);
+    [r_cg, J] = Get_inertia_and_mass(x_add(17), x_add(18), config);
     x_cg = r_cg(1);
 
     % Ensure quaternions are on the manifold
@@ -39,9 +39,9 @@ function [x_dot, x_add_dot, engine_is_lit, Pc] = dynamics_fn(t, x, x_add, u, eng
         x_add(19:20), engine_mode.phase, t_relight, has_propellant, P_amb, config);
 
     % Calculates state derivative with forces and torques
-    x_dot = Get_state_derivative(x, ...
-        J, F_thrust_body, tau_thrust_body, F_aero_body, ...
-        tau_aero_body, m_dot_fuel, m_dot_ox, config);
+    x_dot = Get_state_derivative(x, J, ...
+        F_thrust_body + F_aero_body, tau_thrust_body + tau_aero_body, ...
+        m_dot_fuel, m_dot_ox, config, config.k_quat);
     
     % construct additional state derivative vector
     x_add_dot(13:16) = x_add_dot_gimbal; 

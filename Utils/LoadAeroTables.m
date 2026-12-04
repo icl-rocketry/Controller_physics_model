@@ -42,8 +42,8 @@ function [aerosplinefits] = LoadAeroTables()
     CL_alpha_table(:,2) = CL_alpha_table(:,2) - CL0;
     
     % isolate alpha > 0 to allow mirroring
-    CL_positive = CL_alpha_table(CL_alpha_table(:,1) >= 0, :);
-    CD_positive = CD_alpha_table(CD_alpha_table(:,1) >= 0, :);
+    CL_positive = CL_alpha_table(CL_alpha_table(:,1) > 0, :);
+    CD_positive = CD_alpha_table(CD_alpha_table(:,1) > 0, :);
 
     % mirror: lift is odd, drag is even; alpha = 0 appears once
     CD0 = interp1(CD_alpha_table(:,1), CD_alpha_table(:,2), 0, 'linear', 'extrap');
