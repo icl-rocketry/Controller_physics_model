@@ -18,4 +18,5 @@ function F = nozzle_thrust(Pc, P_amb, config)
         A_sep = config.A_t * Gam / (r ^ (1 / g) * s);
         F = Gam * config.A_t * Pc * s + (p_sep - P_amb) * A_sep;
     end
+    F = config.eta_F * F; % thrust efficiency
 end

@@ -2,6 +2,7 @@ function config = LoadEngineTables(config)
 % Adds engine performance splines to config struct
     % Read Engine thrust data
     sweep = sortrows(readtable("thrust_sweep.csv"), "alpha_fuel");
+    sweep.P_c = 1e5 * sweep.P_c; % data gives P_c in bar
     assert(all(diff(sweep.thrust) > 0), "thrust must increase with valve angle to invert the map");
     
     % Add spline fit data and add it to struct
@@ -17,8 +18,9 @@ function config = LoadEngineTables(config)
         sweep.alpha_fuel, sweep.thrust);
     
     % Get throttle to thrust relationship
-    max_thrust = max(sweep.thrust);
-    config.throttle_scale = max_thrust;
+    [~, ~, P_pad] = standard_atm_function(0, config.h_pad);
+    config.throttle_scale = nozzle_thrust(max(sweep.P_c), P_pad, config);
+    assert(config.throttle_scale > 0, "no thrust at the pad, check units?");
 
     config.min_alpha_fuel = min(sweep.alpha_fuel); % the engine is lit only inside the mapped range
     config.max_alpha_fuel = max(sweep.alpha_fuel);

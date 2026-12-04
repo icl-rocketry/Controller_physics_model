@@ -1,4 +1,4 @@
-function [alpha_fuel, alpha_ox] = throttle2angle(u, config)
+function [alpha_fuel, alpha_ox] = throttle2angle(u, P_amb, config)
 % Calculates valve angle targets required to achieve desired throttle
 % note that u is unsaturated as engine will cut with valve angle not throttle
     % Obtain commanded thrust from throttle

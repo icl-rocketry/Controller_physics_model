@@ -1,7 +1,7 @@
 function [F_thrust_body, tau_thrust_body, Pc, m_dot_ox, m_dot_fuel, valve_states_dot, engine_is_lit] = Engine_dynamics_fn( ...
     throttle, gimbal_angle_y, gimbal_angle_z, r_cg, r_engine, valve_states, Engine_phase, t_relight, has_propellant, P_amb, config)
 % Obtains the thrust and torque due to the engine from the rockets inertial frame.
-    % Obtain engine thrust output and define gimbled angle
+    % Obtain chamber pressure and propellant flows of the engine
     if Engine_phase == 3 && has_propellant
         % Check if flameout has occurred
         [~, Pc, m_dot_ox, m_dot_fuel, valve_states_dot, engine_is_lit] = Engine_model_fn(throttle, ...

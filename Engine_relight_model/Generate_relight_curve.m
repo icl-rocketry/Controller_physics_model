@@ -8,9 +8,7 @@ gamma = 1.2;
 Gamma = sqrt(gamma * (2 / (gamma + 1)) ^ ((gamma + 1) / (gamma - 1)));
 R = 287;
 L_star = 0.75;
-c_star_eff = 0.959;
-c_star_ideal = 987;
-c_star = c_star_eff * c_star_ideal;
+c_star = 1451.7; % c* = PcAt/mdot
 P_steady = 400000; % target stable pressure
 P_tank = 1600000;
 Pa = 100000;

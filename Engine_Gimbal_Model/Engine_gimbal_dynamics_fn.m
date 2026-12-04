@@ -20,6 +20,13 @@ function [actuator_state_dot] = Engine_gimbal_dynamics_fn(actuator_state, u, sys
     acc = min(max(acc, -max_accel), max_accel);
     acc((rates >= max_rate & acc > 0) | (rates <= -max_rate & acc < 0)) = 0; % rate limit
 
+    % mechanical end stops at +-gimbal_max_angle. a stiff, damped spring that acts only past the stop
+    lim = system_config.gimbal_max_angle;
+    theta = [theta_y; theta_z];
+    over = theta - min(max(theta, -lim), lim); % how far past the stop (0 inside the travel)
+    w_stop = 2 * pi * 50; % stop stiffness, as a natural frequency (rad/s)
+    acc = acc - (over ~= 0) .* (w_stop^2 * over + 2 * 0.7 * w_stop * rates);
+
     % Get new actuation state derivative
     actuator_state_dot = [actuator_state(2); acc(1); actuator_state(4); acc(2)];
 end

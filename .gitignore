@@ -1,0 +1,9 @@
+# MATLAB autosave files
+*.asv
+*.autosave
+
+# Simulink build products and caches
+slprj/
+*.slxc
+*.mex*
+codegen/
