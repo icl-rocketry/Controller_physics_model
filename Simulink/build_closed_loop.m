@@ -17,8 +17,12 @@ function build_closed_loop(Ts, Ts_view)
     end
     mdl = 'closed_loop';
     folder = fileparts(which('physics_model'));
+    target = fullfile(folder, [mdl '.slx']);
     if bdIsLoaded(mdl)
         close_system(mdl, 0);
+    end
+    if isfile(target)
+        delete(target); % rebuilt below; a copy left on the path makes new_system warn of shadowing
     end
     new_system(mdl);
 
@@ -68,8 +72,8 @@ function build_closed_loop(Ts, Ts_view)
     % run_simulation checks them). StopTime is a ceiling: the Touchdown block ends the run.
     set_param(mdl, 'SolverType', 'Fixed-step', 'Solver', 'ode4', 'FixedStep', 'config.dt', ...
         'StopTime', 'config.T');
-    save_system(mdl, fullfile(folder, [mdl '.slx']));
-    fprintf('Saved %s\n', fullfile(folder, [mdl '.slx']));
+    save_system(mdl, target);
+    fprintf('Saved %s\n', target);
 end
 
 function add_mfunction(mdl, name, code, Ts, pos, out_sizes)
@@ -93,6 +97,7 @@ function add_mfunction(mdl, name, code, Ts, pos, out_sizes)
     p = chart.find('-isa', 'Stateflow.Data', 'Name', 'config');
     if ~isempty(p)
         p.Scope = 'Parameter';
+        p.Tunable = false;
     end
     for k = 1:size(out_sizes, 1)
         d = chart.find('-isa', 'Stateflow.Data', 'Name', out_sizes{k, 1});
