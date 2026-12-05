@@ -55,8 +55,8 @@ function [C_F, C_M] = grid_fin_aero_coeffs(V_B, w_B, q_fs, x_cg, height_gridfin,
         qinf = 0.5 * rho * norm(V_F) ^ 2;
 
         % get aero coeffs
-        CL = ppval(aerosplinefits.CLfit, alpha_total * 180/pi);
-        CD = ppval(aerosplinefits.CDfit, alpha_total * 180/pi);
+        CL = pp_eval(aerosplinefits.CLfit, alpha_total * 180/pi);
+        CD = pp_eval(aerosplinefits.CDfit, alpha_total * 180/pi);
 
         % get L and D
         L = CL * qinf * Sref_gridfin;

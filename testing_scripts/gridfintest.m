@@ -30,7 +30,7 @@ function gridfintest()
     % fixed arrow scale: the largest fin force the sliders allow is drawn 1 m long,
     % so the arrows grow with V^2 instead of being rescaled at every speed
     alpha_grid = 0:0.5:50;
-    C_max = max(hypot(ppval(fits.CLfit, alpha_grid), ppval(fits.CDfit, alpha_grid)));
+    C_max = max(hypot(pp_eval(fits.CLfit, alpha_grid), pp_eval(fits.CDfit, alpha_grid)));
     F_ref = C_max * 0.5 * rho * spec{1, 4}^2 * config.S_ref_GF;
 
     % figure: body from the nose to the gimbal pivot, CoM at the origin, fixed limits

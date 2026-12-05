@@ -61,7 +61,7 @@ function test_Aerodynamic_forces()
     rho0 = standard_atm_function(0, config.h_pad);
     q_max = 0.5 * rho0 * spec{1, 4}^2;
     alpha_grid = 0:0.5:50;
-    C_fin = max(hypot(ppval(fits.CLfit, alpha_grid), ppval(fits.CDfit, alpha_grid)));
+    C_fin = max(hypot(pp_eval(fits.CLfit, alpha_grid), pp_eval(fits.CDfit, alpha_grid)));
     C_body = max(hypot(fits.CA_static(:), fits.CN_static(:)));
     F_ref = q_max * max(C_fin * config.S_ref_GF, C_body * config.S_ref);
 

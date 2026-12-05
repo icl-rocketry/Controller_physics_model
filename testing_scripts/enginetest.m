@@ -30,8 +30,8 @@ function enginetest()
     % characteristic velocity of the steady map and of the relight curve (they should agree)
     cstar_map = median(Pc_raw .* config.A_t ./ sweep.mdot);
     t_end = config.relight_t_end;
-    cstar_rl = ppval(config.relight_Pc_data, t_end) * config.A_t / ...
-        (ppval(config.relight_mdot_ox_data, t_end) + ppval(config.relight_mdot_fuel_data, t_end));
+        cstar_rl = pp_eval(config.relight_Pc_data, t_end) * config.A_t / ...
+        (pp_eval(config.relight_mdot_ox_data, t_end) + pp_eval(config.relight_mdot_fuel_data, t_end));
 
     % is the hand-over gate already in Engine_dynamics_fn? (closed valve at the end of the relight)
     [~, ~, ~, ~, ~, ~, lit_closed] = Engine_dynamics_fn(0, 0, 0, config.r_dry, config.r_engine, ...
@@ -132,7 +132,7 @@ function enginetest()
     function steady(u, P_amb, a_fuel, F, T_cmd, u_lo)
         % thrust map: raw rows (every 15th) against nozzle_thrust on the simulation's P_c spline
         a = linspace(config.min_alpha_fuel, config.max_alpha_fuel, 200);
-        Pc_a = ppval(config.P_c_data, a);
+        Pc_a = pp_eval(config.P_c_data, a);
         F_here = arrayfun(@(p) nozzle_thrust(p, P_amb, config), Pc_a);
         F_pad = arrayfun(@(p) nozzle_thrust(p, P_pad, config), Pc_a);
         cla(axT);  hold(axT, 'on');  grid(axT, 'on');

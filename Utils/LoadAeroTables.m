@@ -53,8 +53,8 @@ function [aerosplinefits] = LoadAeroTables()
     Cdextended = [flip(CD_positive(:,2)); CD0; CD_positive(:,2)];
     
     % create spline fits through data
-    CLfit_spline = spline(Clalphaextended, Clextended);
-    CDfit_spline = spline(Cdalphaextended, Cdextended);
+    CLfit_spline = pp_table(spline(Clalphaextended, Clextended));
+    CDfit_spline = pp_table(spline(Cdalphaextended, Cdextended));
 
     % create struct of plain numeric tables and pp-forms (Simulink-compatible)
     aerosplinefits = struct("mach", mach_grid(:), ...
