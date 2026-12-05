@@ -1,4 +1,4 @@
-function [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, V_B, flow_v, Mach_n, rho, L_ref, x_cg, S_ref, alpha_rad, beta_rad, u_gridfin, x_gridfin, S_ref_GF, R_rocket, chord_gridfins, Tables)
+function [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, V_B, flow_v, Mach_n, rho, L_ref, x_cg, S_ref, alpha_rad, beta_rad, u_gridfin, x_gridfin, S_ref_GF, R_rocket, span_gridfins, Tables)
 % Calculates aerodynamics coefficients from current state of the oncoming flow and rocket geormetry
     
     % extracts the aero spline functions from tables
@@ -39,6 +39,9 @@ function [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, V_B, flow_v,
     else
         x_cp = (Cmy_ref / Cn_total) * L_ref;
     end
+
+    % hard margin reduction/addition to assess effect
+    x_cp = x_cp - Tables.cp_shift;
     
     % extract dynamic effect coefficients for forces and moments
     Caq = 0;
@@ -92,7 +95,7 @@ function [C_X, C_Z, C_Y, C_l, C_m, C_n] = Aerodynamic_coeffs(state, V_B, flow_v,
     % obtain gridfin aero contributions factoring in actuation angle
     q_free_stream = 0.5 * rho * (flow_v ^ 2);
     [CF_GF, CM_GF] = grid_fin_aero_coeffs(V_B, ...
-        state(11:13), q_free_stream, x_cg, chord_gridfins, S_ref_GF, S_ref, ...
+        state(11:13), q_free_stream, x_cg, span_gridfins, S_ref_GF, S_ref, ...
         L_ref, R_rocket, x_gridfin, u_gridfin, rho, Tables.aerosplinefits);
     
     % sum the 3 separate gridfin contributions

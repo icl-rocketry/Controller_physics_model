@@ -79,7 +79,8 @@ save_q = input("Save the data? (0 = no, 1 = yes) ");
 if save_q
     var_names = ["t" "T" "Pc" "mdot_fuel" "mdot_ox" "xv" "xv_dot"];
     export_table = table(t_series', F', Pc', mdot_fuel', mdot_ox', xv', xv_dot', VariableNames=var_names);
-    writetable(export_table, "relight_data.csv")
+    % write next to thrust_sweep.csv, where LoadRelightTables finds it, whatever the current folder
+    writetable(export_table, fullfile(fileparts(mfilename("fullpath")), "..", "Data_tables", "relight_data.csv"));
 end
 
 figure

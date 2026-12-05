@@ -174,7 +174,6 @@ function [t, X] = ts2mat(ts)
     end
 end
 
-% ---------------------------------------------------------------------------------------------
 function results = run_matlab(config, opts)
 % Same scenario through main_loop/Run_sim, with the controller sampled every Ts and held in
 % between, as the discrete block in closed_loop.slx does.

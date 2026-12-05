@@ -26,6 +26,7 @@ function config = make_config()
     config.Tables.aerosplinefits = LoadAeroTables();
     config.Tables.CN_sign = -1; % table CN -> positive along the cross-flow
     config.Tables.Cmq_body = 0; % body damping derivative (per rad)
+    config.Tables.cp_shift = 0; % hard reduction or addition in cpposition for testing SM
 
     % engine
     config.OF = 1.4;
