@@ -29,7 +29,7 @@ function build_closed_loop(Ts, Ts_view)
         {'function [u, relight_cmd] = controller(t, x, config)'
          '% Runs every Ts; the plant sees the outputs held between samples.'
          '    [u, relight_cmd] = basic_controller(t, x, config);'
-         'end'}, Ts, [180 70 320 150]);
+         'end'}, Ts, [180 70 320 150], {'u', '[6 1]'; 'relight_cmd', '1'});
     add_mfunction(mdl, 'Touchdown', ...
         {'function stop = touchdown(x)'
          '    stop = x(3) <= 0;'
@@ -72,9 +72,14 @@ function build_closed_loop(Ts, Ts_view)
     fprintf('Saved %s\n', fullfile(folder, [mdl '.slx']));
 end
 
-function add_mfunction(mdl, name, code, Ts, pos)
+function add_mfunction(mdl, name, code, Ts, pos, out_sizes)
 % MATLAB Function block from code lines. 'config' becomes a parameter (resolved from the
 % workspace, as in the plant's blocks). Ts > 0 makes the block discrete with that sample time.
+% out_sizes (optional): {output name, size} rows. A block in a feedback loop needs its output
+% sizes stated, because Simulink cannot infer them from the code before it knows the inputs.
+    if nargin < 6
+        out_sizes = cell(0, 2);
+    end
     blk = [mdl '/' name];
     add_block('simulink/User-Defined Functions/MATLAB Function', blk, 'Position', pos);
     mf = get_param(blk, 'MATLABFunctionConfiguration');
@@ -88,5 +93,9 @@ function add_mfunction(mdl, name, code, Ts, pos)
     p = chart.find('-isa', 'Stateflow.Data', 'Name', 'config');
     if ~isempty(p)
         p.Scope = 'Parameter';
+    end
+    for k = 1:size(out_sizes, 1)
+        d = chart.find('-isa', 'Stateflow.Data', 'Name', out_sizes{k, 1});
+        d.Props.Array.Size = out_sizes{k, 2};
     end
 end
