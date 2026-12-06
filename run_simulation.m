@@ -31,7 +31,7 @@ function results = run_simulation(opts)
     if opts.backend == "simulink"
         results = run_simulink(config, opts);
     else
-        clear basic_controller             % reset its persistent integrator and ignition latch
+        clear basic_controller % reset its persistent integrator and ignition latch
         results = run_matlab(config, opts);
     end
     summarise(results, config);
@@ -43,7 +43,6 @@ function results = run_simulation(opts)
     end
 end
 
-% ---------------------------------------------------------------------------------------------
 function config = apply_scenario(config, scenario)
 % "perturbed": 5 deg tilt about inertial y, body rates [1; 0.2; 0] rad/s and a 5 m/s wind along x,
 % so that the gimbal and the fins have something to do. "nominal" keeps make_config's state.
@@ -84,7 +83,6 @@ function preflight(config, opts)
         t, v(1), config.min_alpha_fuel);
 end
 
-% ---------------------------------------------------------------------------------------------
 function results = run_simulink(config, opts)
     mdl = 'closed_loop';
     configure_plant(config);
@@ -143,18 +141,18 @@ function configure_plant(config)
         if ~strcmp(get_param(m, 'SolverType'), 'Fixed-step') || ~strcmp(get_param(m, 'Solver'), 'ode4') ...
                 || ~strcmp(get_param(m, 'FixedStep'), 'config.dt')
             set_param(m, 'SolverType', 'Fixed-step', 'Solver', 'ode4', 'FixedStep', 'config.dt');
-            changed{end + 1} = 'solver: fixed-step ode4 at config.dt'; %#ok<AGROW>
+            changed{end + 1} = 'solver: fixed-step ode4 at config.dt';
         end
         if strcmp(m, 'physics_model')
             ports = {'x', 'config.x0'; 'x_add', 'config.x_add0'};
             for k = 1:2
                 pc = get_param([m '/' ports{k, 1}], 'PortConnectivity');
-                src = pc(1).SrcBlock;                        % the integrator feeding this outport
+                src = pc(1).SrcBlock; % the integrator feeding this outport
                 assert(strcmp(get_param(src, 'BlockType'), 'Integrator'), ...
                     'Expected an Integrator to drive outport %s of physics_model.', ports{k, 1});
                 if ~strcmp(get_param(src, 'InitialCondition'), ports{k, 2})
                     set_param(src, 'InitialCondition', ports{k, 2});
-                    changed{end + 1} = sprintf('%s initial condition = %s', get_param(src, 'Name'), ports{k, 2}); %#ok<AGROW>
+                    changed{end + 1} = sprintf('%s initial condition = %s', get_param(src, 'Name'), ports{k, 2});
                 end
             end
         end
@@ -199,7 +197,6 @@ function results = run_matlab(config, opts)
     end
 end
 
-% ---------------------------------------------------------------------------------------------
 function summarise(r, config)
     tilt = tilt_deg(r.x);
     k_cmd = find(r.relight_cmd > 0, 1);
